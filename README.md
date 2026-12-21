@@ -5,37 +5,6 @@ Vibe coded, based on the awesome work for iobroker here: https://github.com/Apol
 
 Tested with 4 Aeroplus WRG modules. Other siegenia devices might work, untested.
 
-## Power switch (AEROMAT VT)
-
-Fork of [Darklirah/home-assistant-siegenia-Aeroplus-WRG](https://github.com/Darklirah/home-assistant-siegenia-Aeroplus-WRG)
-that adds the one control that was missing: switching the whole unit **on and off**,
-like the power button in the SIEGENIA Comfort app. Written for the
-**AEROMAT VT (WRG)**.
-
-- **New `Power` switch.** The Siegenia API has a single master flag for this,
-  `devicestate.deviceactive`, written as
-  `setDeviceParams {"devicestate": {"deviceactive": false}}` (the same parameter the
-  [ioBroker adapter](https://github.com/Apollon77/ioBroker.siegenia) exposes as
-  `params.active`). The integration never sent it, so the unit could only be
-  throttled to `fanpower: 0`, not switched off. The switch is created only when the
-  device reports `deviceactive` (in `getDeviceState` or `getDeviceParams`). It is the
-  device's main entity, so Home Assistant shows it under the device name and lists
-  it first on the device page.
-- **`fan.turn_off` / `fan.turn_on` use the same flag** on devices that report it.
-  Turning off keeps fan power and mode untouched, so turning on resumes where the
-  unit left off. Devices without `deviceactive` keep the previous behaviour.
-
-### Install from this fork via HACS
-
-1. If the Darklirah fork is installed: HACS → *Siegenia (AEROVITAL + Aeroplus fork)*
-   → ⋮ → **Remove**. Do **not** delete the integration under *Settings → Devices &
-   services*; the configuration and entities are kept.
-2. HACS → ⋮ → **Custom repositories** → add
-   `https://github.com/Jimmy20/home-assistant-siegenia-Aeroplus-WRG`, type
-   *Integration* → download.
-3. Restart Home Assistant. The power switch appears at the top of the device page,
-   under the device's name.
-
 ## About this fork
 
 Fork of [rikbootsman/home-assistant-siegenia-Aeroplus-WRG](https://github.com/rikbootsman/home-assistant-siegenia-Aeroplus-WRG),
@@ -64,9 +33,23 @@ What is fixed here:
   into its state, which Home Assistant caps at 255 characters — an ERROR on every
   update, about 8600 a day. The state is now the number of reported parameters and
   the JSON moved to a `raw` attribute.
+- **The fan entity name no longer repeats the device name.** The fan uses
+  `has_entity_name`, so Home Assistant already prefixes the device name; the system
+  name in the entity name made it `aeromat.x aeromat.x Fan`. It is `aeromat.x Fan` now.
 
 Added here:
 
+- **A `Power` switch for the whole unit.** The Siegenia API has one master flag,
+  `devicestate.deviceactive`, written as
+  `setDeviceParams {"devicestate": {"deviceactive": false}}` (the
+  [ioBroker adapter](https://github.com/Apollon77/ioBroker.siegenia) exposes it as
+  `params.active`). Nothing sent it, so a unit such as the AEROMAT VT could be
+  throttled to `fanpower: 0` but not switched off. The switch is the device's main
+  entity — shown under the device name, listed first on the device page — and is
+  only created when the device reports `deviceactive` (in `getDeviceState` or
+  `getDeviceParams`). On those devices `fan.turn_on` / `fan.turn_off` use the same
+  flag and keep fan power and mode; other devices behave as before. Tested on an
+  AEROMAT VT (WRG).
 - **The settings the SIEGENIA Comfort app offers, as entities.** Everything below
   was verified against the app side by side with the raw device parameters:
 
@@ -240,16 +223,6 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ## Version History
-
-- 0.9.2
-  - Fan entity name no longer repeats the device name (`aeromat.x aeromat.x Fan` → `aeromat.x Fan`)
-
-- 0.9.1
-  - `Power` is the device's main entity: shown under the device name, listed first on the device page
-
-- 0.9.0
-  - `Power` switch: master on/off via `devicestate.deviceactive`
-  - `fan.turn_on` / `fan.turn_off` switch the whole unit on devices that report it
 
 - 0.7.0 (Alpha)
   - Initial public release
